@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="logo.png?v=3">
+<title>Fórmula APK Play — Loja de Aplicativos</title>
+<meta name="description" content="Loja de aplicativos do Fórmula APK: use aplicativos direto no navegador, sem instalar nada.">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root { --verde: #01875f; --verde-escuro: #016e4e; --cinza: #5f6368; --linha: #e8eaed; }
+  body { font-family: Roboto, -apple-system, "Segoe UI", Arial, sans-serif; background: #fff; color: #1f1f1f; }
+  a { color: inherit; text-decoration: none; }
+
+  /* topo estilo Google Play */
+  .topbar { position: sticky; top: 0; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); z-index: 20; padding: 10px 16px 0; }
+  .topbar .linha { display: flex; align-items: center; gap: 12px; max-width: 1180px; margin: 0 auto; }
+  .topbar img.logo { width: 38px; height: 38px; border-radius: 9px; }
+  .topbar h1 { font-size: 1.22rem; font-weight: 500; white-space: nowrap; letter-spacing: -.01em; }
+  .topbar h1 b { color: var(--verde); font-weight: 700; }
+  .busca { flex: 1; display: flex; align-items: center; gap: 10px; background: #f0f4f9; border-radius: 999px; padding: 11px 18px; }
+  .busca svg { flex: none; }
+  .busca input { border: 0; background: transparent; outline: 0; font-size: .95rem; width: 100%; font-family: inherit; }
+  .btn-publicar { flex: none; background: var(--verde); color: #fff; font-weight: 600; font-size: .88rem; border-radius: 999px; padding: 11px 18px; white-space: nowrap; box-shadow: 0 1px 3px rgba(1,135,95,.35); }
+  .btn-publicar:active { background: var(--verde-escuro); }
+
+  /* abas de categoria estilo Play */
+  .chips { display: flex; gap: 26px; overflow-x: auto; max-width: 1180px; margin: 6px auto 0; scrollbar-width: none; border-bottom: 1px solid var(--linha); }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; border: 0; background: none; padding: 12px 2px 10px; font-size: .92rem; font-family: inherit; color: var(--cinza); cursor: pointer; border-bottom: 3px solid transparent; }
+  .chip.ativo { color: var(--verde); font-weight: 600; border-bottom-color: var(--verde); }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 6px 16px 90px; }
+  section { margin-top: 30px; }
+  .secao-topo { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+  .secao-topo h2 { font-size: 1.28rem; font-weight: 500; letter-spacing: -.01em; }
+  .secao-topo span { color: var(--verde); font-size: .88rem; font-weight: 600; }
+
+  /* banner de destaque estilo Play */
+  .destaque-banner { display: flex; gap: 18px; align-items: center; background: linear-gradient(120deg, #0b3d2c, #01875f 65%, #00b37e); color: #fff; border-radius: 24px; padding: 22px; cursor: pointer; box-shadow: 0 6px 20px rgba(1,135,95,.28); }
+  .destaque-banner img { width: 84px; height: 84px; border-radius: 20px; object-fit: cover; box-shadow: 0 4px 14px rgba(0,0,0,.3); flex: none; }
+  .destaque-banner .tag { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+  .destaque-banner h3 { font-size: 1.45rem; font-weight: 600; margin: 3px 0; }
+  .destaque-banner p { font-size: .92rem; opacity: .92; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .destaque-banner .abrir { display: inline-block; margin-top: 12px; background: #fff; color: var(--verde-escuro); font-weight: 700; font-size: .88rem; border-radius: 999px; padding: 9px 20px; }
+
+  /* grade de aplicativos estilo Play */
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 22px 16px; }
+  @media (min-width: 700px) { .grade { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); } }
+  .app-card { cursor: pointer; }
+  .app-card img.icone { width: 100%; aspect-ratio: 1; border-radius: 24%; object-fit: cover; border: 1px solid var(--linha); background: #f8f9fa; box-shadow: 0 1px 4px rgba(60,64,67,.14); transition: transform .15s; }
+  .app-card:active img.icone { transform: scale(.96); }
+  .app-card .nome { font-size: .9rem; margin-top: 9px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.34em; }
+  .app-card .cat { color: var(--cinza); font-size: .78rem; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app-card .preco { color: var(--verde); font-size: .8rem; font-weight: 600; margin-top: 1px; }
+
+  .vazio { color: var(--cinza); text-align: center; padding: 70px 20px; font-size: 1rem; line-height: 1.7; }
+
+  /* página do aplicativo estilo Play */
+  .voltar { display: inline-flex; align-items: center; gap: 6px; color: var(--verde); font-weight: 600; padding: 16px 0 4px; cursor: pointer; }
+  .detalhe { max-width: 860px; }
+  .detalhe-topo { display: flex; gap: 22px; margin-top: 16px; align-items: flex-start; }
+  .detalhe-topo img.icone { width: 104px; height: 104px; border-radius: 24px; object-fit: cover; border: 1px solid var(--linha); box-shadow: 0 2px 10px rgba(60,64,67,.18); flex: none; }
+  .detalhe-topo h2 { font-size: 1.7rem; font-weight: 500; line-height: 1.2; letter-spacing: -.01em; }
+  .detalhe-topo .dev { color: var(--verde); font-weight: 600; margin-top: 6px; font-size: .95rem; }
+  .detalhe-topo .meta { color: var(--cinza); font-size: .86rem; margin-top: 3px; }
+  .faixa-info { display: flex; margin: 24px 0 4px; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
+  .faixa-info div { flex: 1; text-align: center; padding: 14px 6px; }
+  .faixa-info div + div { border-left: 1px solid var(--linha); }
+  .faixa-info .valor { font-weight: 600; font-size: .95rem; }
+  .faixa-info .rotulo { color: var(--cinza); font-size: .76rem; margin-top: 2px; }
+  .btn-abrir { display: block; text-align: center; background: var(--verde); color: #fff; font-weight: 600; font-size: 1rem; border-radius: 999px; padding: 14px; margin: 22px 0 4px; box-shadow: 0 2px 8px rgba(1,135,95,.35); }
+  .btn-abrir:active { background: var(--verde-escuro); }
+  .sem-instalar { text-align: center; color: var(--cinza); font-size: .82rem; margin-top: 8px; }
+  .previas { display: flex; gap: 14px; overflow-x: auto; padding: 20px 2px 10px; scrollbar-width: none; scroll-snap-type: x mandatory; }
+  .previas::-webkit-scrollbar { display: none; }
+  .previas img { height: 440px; max-width: 82vw; object-fit: cover; object-position: top; border-radius: 18px; border: 1px solid var(--linha); flex: none; scroll-snap-align: start; box-shadow: 0 2px 10px rgba(60,64,67,.14); }
+  @media (max-width: 600px) {
+    .previas img { height: 360px; }
+    .topbar h1 { display: none; }
+    .detalhe-topo img.icone { width: 84px; height: 84px; border-radius: 20px; }
+    .detalhe-topo h2 { font-size: 1.4rem; }
+    .destaque-banner { padding: 18px; }
+    .destaque-banner img { width: 68px; height: 68px; }
+    .btn-publicar { padding: 10px 14px; font-size: .82rem; }
+  }
+  .sobre h3 { font-size: 1.12rem; font-weight: 500; margin: 28px 0 10px; }
+  .sobre p { color: #3c4043; line-height: 1.68; font-size: .95rem; white-space: pre-line; }
+  .info { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 20px; }
+  .info div { background: #f8f9fa; border-radius: 14px; padding: 13px 14px; }
+  .info .rotulo { color: var(--cinza); font-size: .73rem; text-transform: uppercase; letter-spacing: .05em; }
+  .info .valor { font-weight: 600; margin-top: 3px; font-size: .92rem; word-break: break-word; }
+
+  footer { border-top: 1px solid var(--linha); color: var(--cinza); font-size: .82rem; text-align: center; padding: 24px 16px 110px; line-height: 1.9; }
+  footer a { color: var(--verde); font-weight: 600; }
+
+  /* navegação inferior estilo Play (celular) */
+  .nav-inferior { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--linha); display: none; z-index: 20; padding-bottom: env(safe-area-inset-bottom); }
+  .nav-inferior a { flex: 1; text-align: center; padding: 9px 0 7px; font-size: .74rem; color: var(--cinza); }
+  .nav-inferior a .ico { display: block; font-size: 1.25rem; line-height: 1.25; }
+  .nav-inferior a.ativo { color: var(--verde); font-weight: 600; }
+  @media (max-width: 700px) { .nav-inferior { display: flex; } }
+
+  /* formulário de publicação */
+  .form { max-width: 620px; margin: 0 auto; }
+  .form h2 { font-size: 1.45rem; font-weight: 500; margin: 18px 0 6px; }
+  .form .intro { color: var(--cinza); line-height: 1.62; font-size: .95rem; margin-bottom: 22px; }
+  .campo { margin-bottom: 16px; }
+  .campo label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 6px; }
+  .campo .ajuda { color: var(--cinza); font-size: .8rem; margin-top: 4px; }
+  .campo input { width: 100%; border: 1px solid #dadce0; border-radius: 14px; padding: 14px; font-size: .95rem; font-family: inherit; outline: 0; background: #fff; }
+  .campo input:focus { border-color: var(--verde); box-shadow: 0 0 0 3px #e6f4ea; }
+  .btn-enviar { width: 100%; background: var(--verde); color: #fff; border: 0; font-weight: 600; font-size: 1rem; border-radius: 999px; padding: 16px; cursor: pointer; box-shadow: 0 2px 8px rgba(1,135,95,.35); }
+  .btn-enviar:disabled { background: #9aa0a6; box-shadow: none; }
+  .aviso { border-radius: 14px; padding: 15px 17px; font-size: .92rem; line-height: 1.55; margin-bottom: 16px; display: none; }
+  .aviso.ok { background: #e6f4ea; color: #137333; display: block; }
+  .aviso.erro { background: #fce8e6; color: #a50e0e; display: block; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="linha">
+    <img class="logo" src="logo.png?v=3" alt="Fórmula APK Play">
+    <h1>Fórmula APK <b>Play</b></h1>
+    <label class="busca">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <input id="busca" type="search" placeholder="Pesquisar aplicativos">
+    </label>
+    <a class="btn-publicar" href="#/publicar">Publique seu aplicativo</a>
+  </div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<main id="conteudo"><div class="vazio">Carregando aplicativos…</div></main>
+
+<footer>
+  <b>Fórmula APK Play</b> — aplicativos criados só com o celular, direto no navegador<br>
+  <a href="https://youtube.com/@formulaapk" target="_blank" rel="noopener">YouTube</a> •
+  <a href="https://www.facebook.com/profile.php?id=61597505400933" target="_blank" rel="noopener">Facebook</a> •
+  <a href="https://www.instagram.com/formulaapkmoney/" target="_blank" rel="noopener">Instagram</a>
+</footer>
+
+<nav class="nav-inferior">
+  <a href="#/" id="nav-inicio" class="ativo"><span class="ico">🏠</span>Início</a>
+  <a href="#/" onclick="document.getElementById('busca').focus()"><span class="ico">🔍</span>Pesquisar</a>
+  <a href="#/publicar" id="nav-publicar"><span class="ico">🚀</span>Publicar</a>
+</nav>
+
+<script>
+let DADOS = { categorias: [], apps: [] };
+let categoriaAtiva = "Todos";
+let termo = "";
+const EXEC_URL = "https://script.google.com/macros/s/AKfycbyS5L-o48bweQnPkeWq01Hl99xNNlWloqgT25r3BrsnRJb1jOo7DExayHuXgo0SsvVF9w/exec";
+
+const esc = s => (s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function cardApp(app) {
+  return `<div class="app-card" onclick="location.hash='#/app/${app.id}'">
+    <img class="icone" src="${esc(app.icone)}" alt="${esc(app.nome)}" loading="lazy">
+    <div class="nome">${esc(app.nome)}</div>
+    <div class="cat">${esc(app.categoria)}</div>
+    <div class="preco">${esc(app.preco || "Grátis")}</div>
+  </div>`;
+}
+
+function secao(titulo, apps) {
+  return `<section><div class="secao-topo"><h2>${esc(titulo)}</h2></div>
+    <div class="grade">${apps.map(cardApp).join("")}</div></section>`;
+}
+
+function renderLoja() {
+  const apps = DADOS.apps.filter(a =>
+    (categoriaAtiva === "Todos" || a.categoria === categoriaAtiva) &&
+    (!termo || (a.nome + " " + a.categoria + " " + (a.descricao_curta || "")).toLowerCase().includes(termo)));
+  const el = document.getElementById("conteudo");
+  if (!apps.length) {
+    el.innerHTML = `<div class="vazio">📱<br>Nenhum aplicativo aqui ainda.<br>Novos aplicativos chegando em breve!</div>`;
+    return;
+  }
+  let html = "";
+  const destaque = apps.find(a => a.destaque);
+  if (destaque && categoriaAtiva === "Todos" && !termo) {
+    html += `<section><div class="destaque-banner" onclick="location.hash='#/app/${destaque.id}'">
+      <img src="${esc(destaque.icone)}" alt="${esc(destaque.nome)}">
+      <div>
+        <div class="tag">Em destaque</div>
+        <h3>${esc(destaque.nome)}</h3>
+        <p>${esc(destaque.descricao_curta || "")}</p>
+        <span class="abrir">Abrir aplicativo</span>
+      </div>
+    </div></section>`;
+  }
+  if (categoriaAtiva === "Todos" && !termo) {
+    html += secao("Novidades para você", [...apps].reverse());
+    for (const cat of DADOS.categorias) {
+      const daCat = apps.filter(a => a.categoria === cat);
+      if (daCat.length) html += secao(cat, daCat);
+    }
+  } else {
+    html += secao(categoriaAtiva === "Todos" ? "Resultados" : categoriaAtiva, apps);
+  }
+  el.innerHTML = html;
+}
+
+function renderApp(id) {
+  const app = DADOS.apps.find(a => a.id === id);
+  const el = document.getElementById("conteudo");
+  if (!app) { el.innerHTML = `<div class="vazio">Aplicativo não encontrado.</div>`; return; }
+  document.title = `${app.nome} — Fórmula APK Play`;
+  el.innerHTML = `
+  <div class="detalhe">
+    <span class="voltar" onclick="location.hash='#/'">← Voltar</span>
+    <div class="detalhe-topo">
+      <img class="icone" src="${esc(app.icone)}" alt="${esc(app.nome)}">
+      <div>
+        <h2>${esc(app.nome)}</h2>
+        <div class="dev">${esc(app.desenvolvedor || "Fórmula APK")}</div>
+        <div class="meta">${esc(app.categoria)} • ${esc(app.preco || "Grátis")}</div>
+      </div>
+    </div>
+    <div class="faixa-info">
+      <div><div class="valor">${esc(app.preco || "Grátis")}</div><div class="rotulo">Preço</div></div>
+      <div><div class="valor">${esc(app.categoria)}</div><div class="rotulo">Categoria</div></div>
+      <div><div class="valor">Navegador</div><div class="rotulo">Sem instalar</div></div>
+    </div>
+    <a class="btn-abrir" href="${esc(app.download)}" target="_blank" rel="noopener">Abrir aplicativo</a>
+    <div class="sem-instalar">Usa direto no navegador — sem download, sem instalar nada</div>
+    ${app.previas && app.previas.length ? `<div class="previas">${app.previas.map(p => `<img src="${esc(p)}" alt="Tela de ${esc(app.nome)}" loading="lazy">`).join("")}</div>` : ""}
+    <div class="sobre">
+      <h3>Sobre este app</h3>
+      <p>${esc(app.descricao || app.descricao_curta || "")}</p>
+    </div>
+    <div class="sobre">
+      <h3>Desenvolvedor</h3>
+      <p><b>${esc(app.desenvolvedor || "Fórmula APK")}</b>${app.email ? `<br><a href="mailto:${esc(app.email)}" style="color:#01875f;font-weight:600">✉️ ${esc(app.email)}</a><br><span style="color:#5f6368;font-size:.88rem">Dúvidas sobre o aplicativo? Envie um e-mail direto para o desenvolvedor.</span>` : ""}</p>
+    </div>
+    <div class="info">
+      <div><div class="rotulo">Categoria</div><div class="valor">${esc(app.categoria)}</div></div>
+      <div><div class="rotulo">Desenvolvedor</div><div class="valor">${esc(app.desenvolvedor || "Fórmula APK")}</div></div>
+      <div><div class="rotulo">Preço</div><div class="valor">${esc(app.preco || "Grátis")}</div></div>
+    </div>
+  </div>`;
+  window.scrollTo(0, 0);
+}
+
+function renderPublicar() {
+  document.title = "Publique seu aplicativo — Fórmula APK Play";
+  document.getElementById("conteudo").innerHTML = `
+  <div class="form">
+    <span class="voltar" onclick="location.hash='#/'">← Voltar</span>
+    <h2>Publique seu aplicativo 🚀</h2>
+    <p class="intro">Criou um aplicativo só com o celular? Envie para a <b>Fórmula APK Play</b>!
+    É só informar seu nome, seu e-mail e o link do aplicativo. A gente analisa, usa o ícone e as
+    telas reais do seu aplicativo, escreve a descrição e publica na loja. Você recebe o aviso por e-mail.</p>
+    <div class="aviso" id="aviso"></div>
+    <form id="form-envio">
+      <div class="campo"><label>Seu nome *</label>
+        <input name="nome" required maxlength="120" placeholder="Como seu nome vai aparecer na loja"></div>
+      <div class="campo"><label>Seu e-mail *</label>
+        <input name="email" required type="email" maxlength="120" placeholder="voce@email.com">
+        <div class="ajuda">É para esse e-mail que avisamos quando seu aplicativo for publicado.</div></div>
+      <div class="campo"><label>Link do aplicativo *</label>
+        <input name="linkApp" required type="url" placeholder="https://seu-usuario.github.io/seu-app/">
+        <div class="ajuda">Link do aplicativo hospedado no GitHub (GitHub Pages). Ele abre direto no navegador, sem download.</div></div>
+      <button class="btn-enviar" type="submit" id="btn-enviar">Publicar</button>
+    </form>
+  </div>`;
+  window.scrollTo(0, 0);
+  document.getElementById("form-envio").addEventListener("submit", enviarApp);
+}
+
+async function enviarApp(e) {
+  e.preventDefault();
+  const aviso = document.getElementById("aviso");
+  const btn = document.getElementById("btn-enviar");
+  const dados = Object.fromEntries(new FormData(e.target).entries());
+  btn.disabled = true; btn.textContent = "Enviando…";
+  try {
+    const r = await fetch(EXEC_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(dados) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.erro || "falha");
+    aviso.className = "aviso ok";
+    aviso.innerHTML = "✅ <b>Aplicativo enviado com sucesso!</b><br>Vamos analisar seu aplicativo e publicar na loja com o ícone e as telas reais dele. Você recebe o aviso no seu e-mail quando estiver publicado.";
+    e.target.reset();
+  } catch (err) {
+    aviso.className = "aviso erro";
+    aviso.textContent = "Não consegui enviar agora. Confira sua internet e tente de novo.";
+  } finally {
+    btn.disabled = false; btn.textContent = "Publicar";
+    aviso.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
+function rota() {
+  document.getElementById("nav-inicio").classList.toggle("ativo", location.hash !== "#/publicar");
+  document.getElementById("nav-publicar").classList.toggle("ativo", location.hash === "#/publicar");
+  if (location.hash === "#/publicar") { renderPublicar(); return; }
+  const m = location.hash.match(/^#\/app\/(.+)$/);
+  if (m) renderApp(decodeURIComponent(m[1]));
+  else { document.title = "Fórmula APK Play — Loja de Aplicativos"; renderLoja(); }
+}
+
+function renderChips() {
+  const cats = ["Todos", ...DADOS.categorias];
+  document.getElementById("chips").innerHTML = cats.map(c =>
+    `<button class="chip ${c === categoriaAtiva ? "ativo" : ""}" onclick="filtrar('${c}')">${esc(c)}</button>`).join("");
+}
+function filtrar(c) { categoriaAtiva = c; renderChips(); if (location.hash && location.hash !== "#/") location.hash = "#/"; else renderLoja(); }
+
+document.getElementById("busca").addEventListener("input", e => {
+  termo = e.target.value.trim().toLowerCase();
+  if (location.hash && location.hash !== "#/") location.hash = "#/"; else renderLoja();
+});
+window.addEventListener("hashchange", rota);
+
+fetch("apps.json?v=" + Date.now())
+  .then(r => r.json())
+  .then(d => { DADOS = d; renderChips(); rota(); })
+  .catch(() => { document.getElementById("conteudo").innerHTML = `<div class="vazio">Não consegui carregar a loja agora. Recarregue a página.</div>`; });
+</script>
+</body>
+</html>
